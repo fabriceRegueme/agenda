@@ -65,6 +65,11 @@ dialog h2{margin:0 0 4px;font-size:18px;font-weight:600}
 .swatches .sw{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid transparent}
 .swatches .sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset}
 .dlgbar{display:flex;gap:8px;margin-top:14px;justify-content:space-between}
+.tdin{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--btnline);border-radius:6px;background:var(--btn);color:var(--ink);margin-bottom:12px}
+.rep{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}
+.rdel{margin-left:auto;flex:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;padding:0 2px;opacity:.5}
+.rtask:hover .rdel,.rdel:focus-visible{opacity:1}
+.rdel:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 dialog button{font:inherit;padding:7px 12px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);border-radius:8px;cursor:pointer}
 dialog button:focus-visible,dialog input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .chip{align-self:center;font-size:7px;font-weight:700;letter-spacing:.04em;line-height:11px;border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:2px;color:var(--ink)}
@@ -111,6 +116,14 @@ dialog button:focus-visible,dialog input:focus-visible{outline:2px solid var(--i
  <p class="hint">Elles apparaissent en haut de la case des jours cochés (3 au maximum par jour).</p>
  <div id="reclist"></div>
  <div class="dlgbar"><button id="recadd" type="button">Ajouter une tâche</button><button id="recclose" type="button">Fermer</button></div>
+</dialog>
+<dialog id="taskdlg" aria-labelledby="tdt">
+ <h2 id="tdt">Ajouter une tâche</h2>
+ <p class="hint" id="tdd"></p>
+ <input type="text" id="tdtext" class="tdin" placeholder="Nouvelle tâche" aria-label="Texte de la tâche">
+ <div class="swatches" id="tdsw"></div>
+ <label class="rep"><input type="checkbox" id="tdrep"><span id="tdreplabel"></span></label>
+ <div class="dlgbar"><button id="tdcancel" type="button">Annuler</button><button id="tdok" type="button">Ajouter</button></div>
 </dialog>
 <script>
 var MONTHS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
@@ -193,14 +206,21 @@ var REC=[];try{REC=JSON.parse(localStorage.getItem('agenda:rec')||'[]')||[];}cat
 function saveRec(){try{localStorage.setItem('agenda:rec',JSON.stringify(REC));}catch(e){}}
 var PALETTE=['#d62f2f','#e07a1f','#2f9e55','#2563c9','#8a3fc7','#c2358a'];
 function tcol(r){return r.c||PALETTE[Math.max(0,REC.indexOf(r))%PALETTE.length];}
-function recFor(d){var w=(d.getDay()+6)%7;return REC.filter(function(r){return r.t.trim()&&r.d.indexOf(w)>-1;}).slice(0,3).map(function(r){return {id:r.id,t:r.t,c:tcol(r)};});}
+function getOne(d){try{return JSON.parse(localStorage.getItem('agenda:one:'+iso(d))||'[]')||[];}catch(e){return [];}}
+function setOne(d,a){try{if(a.length)localStorage.setItem('agenda:one:'+iso(d),JSON.stringify(a));else localStorage.removeItem('agenda:one:'+iso(d));}catch(e){}}
+function recFor(d){
+ var w=(d.getDay()+6)%7;
+ var one=getOne(d).map(function(x){return {id:x.id,t:x.t,c:x.c,onDel:function(){setOne(d,getOne(d).filter(function(y){return y.id!==x.id;}));render();}};});
+ var rec=REC.filter(function(r){return r.t.trim()&&r.d.indexOf(w)>-1;}).map(function(r){return {id:r.id,t:r.t,c:tcol(r)};});
+ return one.concat(rec).slice(0,3);
+}
 function buildTasks(box,tasks,ckey){
  var st={};try{st=JSON.parse(localStorage.getItem(ckey)||'{}')||{};}catch(e){}
  tasks.forEach(function(tk,i){
   var r=el('div','rtask'),cb=el('input'),sp=el('span','',tk.t);
   cb.type='checkbox';cb.checked=!!st[tk.id];cb.setAttribute('aria-label',tk.t);
   cb.addEventListener('change',function(){st[tk.id]=cb.checked;try{if(Object.keys(st).some(function(x){return st[x];}))localStorage.setItem(ckey,JSON.stringify(st));else localStorage.removeItem(ckey);}catch(e){}});
-  r.style.setProperty('--tc',tk.c);r.appendChild(cb);r.appendChild(sp);box.insertBefore(r,box.children[i]||null);
+  r.style.setProperty('--tc',tk.c);r.appendChild(cb);r.appendChild(sp);if(tk.onDel){var xb=el('button','rdel','×');xb.type='button';xb.setAttribute('aria-label','Supprimer la tâche');xb.onclick=tk.onDel;r.appendChild(xb);}box.insertBefore(r,box.children[i]||null);
  });
 }
 function renderMgr(){
@@ -245,6 +265,7 @@ function monthInfo(){
 }
 function dayCell(d,todayIso){
  var c=el('div','cell'+(iso(d)===todayIso?' today':'')),h=el('div','cellhead');
+ c.dataset.date=iso(d);h.title='Double-clic : ajouter une tâche';
  h.appendChild(el('span','num',d.getDate()));h.appendChild(el('span','rule'));
  var us=US?usHol(d):'';if(us){var uu=el('span','usf',us);uu.title='Fête américaine';h.appendChild(uu);}
  var zs=ZONE.split(''),hz=0;
@@ -310,6 +331,27 @@ document.getElementById('recadd').onclick=function(){
  var t=document.querySelectorAll('#reclist .recrow input[type=text]');if(t.length)t[t.length-1].focus();
 };
 dlg.addEventListener('close',function(){render();});
+var tdl=document.getElementById('taskdlg'),tdDate=null,tdColor=PALETTE[0];
+function drawSw(){var sw=document.getElementById('tdsw');sw.innerHTML='';PALETTE.forEach(function(c,i){var b=el('button','sw');b.type='button';b.style.background=c;b.setAttribute('aria-label','Couleur '+(i+1));b.setAttribute('aria-pressed',c===tdColor);b.onclick=function(){tdColor=c;drawSw();};sw.appendChild(b);});}
+function openAdd(s){
+ var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),n=DAYS[(d.getDay()+6)%7];
+ tdDate=d;tdColor=PALETTE[(REC.length+getOne(d).length)%PALETTE.length];
+ document.getElementById('tdd').textContent=n+' '+d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase()+' '+d.getFullYear();
+ document.getElementById('tdreplabel').textContent='Répéter chaque '+n.toLowerCase();
+ document.getElementById('tdrep').checked=false;document.getElementById('tdtext').value='';
+ drawSw();tdl.showModal();document.getElementById('tdtext').focus();
+}
+function addTask(){
+ var t=document.getElementById('tdtext').value.trim();if(!t||!tdDate)return;
+ if(document.getElementById('tdrep').checked){REC.push({id:'r'+Date.now(),t:t,d:[(tdDate.getDay()+6)%7],c:tdColor});saveRec();}
+ else{var a=getOne(tdDate);a.push({id:'o'+Date.now(),t:t,c:tdColor});setOne(tdDate,a);}
+ tdl.close();
+}
+document.getElementById('tdok').onclick=addTask;
+document.getElementById('tdcancel').onclick=function(){tdl.close();};
+document.getElementById('tdtext').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addTask();}});
+tdl.addEventListener('close',function(){render();});
+document.getElementById('spread').addEventListener('dblclick',function(e){var h=e.target.closest('.cellhead');if(!h||!h.parentNode.dataset.date)return;openAdd(h.parentNode.dataset.date);});
 ub.onclick=function(){US=!US;try{localStorage.setItem('agenda:us',US?'1':'0');}catch(e){}ub.setAttribute('aria-pressed',US);render();};
 var zsel=document.getElementById('zone');zsel.value=ZONE;
 zsel.onchange=function(){ZONE=zsel.value;try{localStorage.setItem('agenda:zone',ZONE);}catch(e){}render();};
