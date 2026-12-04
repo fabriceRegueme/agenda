@@ -30,13 +30,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue"
 .cell.empty{border-top-color:transparent}
 .cellhead{display:flex;align-items:flex-end;height:var(--lh);flex:none}
 .num{font-size:15px;line-height:1;padding:0 8px 2px 2px;font-weight:300}
-.rule{flex:1;border-bottom:1px solid var(--line);margin-bottom:1px}
+.rule{flex:1;height:1px;margin-bottom:1px;background:var(--line);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='1'%3E%3Crect width='1' height='1'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='1'%3E%3Crect width='1' height='1'/%3E%3C/svg%3E");-webkit-mask-repeat:repeat;mask-repeat:repeat}
 .cell.today .num{background:var(--ink);color:var(--paper);border-radius:3px;padding:2px 6px;margin-bottom:1px}
 .weeklabel{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);padding:0 2px 3px}
 .toolbar #wk{align-self:center;margin-left:auto;font-weight:700;padding-right:4px}
-.weekcell .cellhead{border-bottom:1px solid var(--line)}
-.cell textarea{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background-color:transparent;color:var(--ink);font:inherit;font-size:11px;line-height:var(--lh);padding:0 3px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 1px),var(--line) calc(var(--lh) - 1px),var(--line) var(--lh));background-attachment:local;scrollbar-width:thin}
-.cell textarea:focus-visible{background-color:rgba(128,128,128,.08)}
+.dots{position:absolute;left:0;right:0;top:var(--lh);bottom:0;background:var(--line);pointer-events:none;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='19'%3E%3Crect x='0' y='18' width='1' height='1'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='19'%3E%3Crect x='0' y='18' width='1' height='1'/%3E%3C/svg%3E");-webkit-mask-repeat:repeat;mask-repeat:repeat}
+.cell textarea{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background-color:transparent;color:var(--ink);font:inherit;font-size:11px;line-height:var(--lh);padding:0 3px;position:relative;scrollbar-width:thin}
+.lines{flex:1;min-height:0;display:flex;flex-direction:column}
+.lines input{flex:1 1 0;min-height:0;width:100%;border:0;border-bottom:1px dotted var(--line);border-radius:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:11px;padding:0 3px}
+.lines input:last-child{border-bottom:0}
+.lines input:focus-visible{background:rgba(128,128,128,.1)}
+.cell textarea{display:none}
 .tick{position:absolute;right:14px;bottom:1px;height:9px;border-left:1px solid var(--ink);pointer-events:none}
 .weekcell .tick{display:none}
 .mini{font-size:4.6px;line-height:1.35;width:78px}
@@ -95,16 +99,32 @@ function area(key,label){
  t.addEventListener('input',function(){try{if(t.value)localStorage.setItem(key,t.value);else localStorage.removeItem(key);}catch(e){}});
  return t;
 }
+function lines(key,label){
+ var box=el('div','lines'),vals=['','','','','',''],ins=[];
+ try{var raw=localStorage.getItem(key);if(raw){var p=null;try{p=JSON.parse(raw);}catch(e){}
+  if(Array.isArray(p))vals=p.slice(0,6);else{var a=raw.split('\n');vals=a.slice(0,5);vals.push(a.slice(5).join(' '));}}}catch(e){}
+ function save(){try{var v=ins.map(function(x){return x.value;});if(v.some(Boolean))localStorage.setItem(key,JSON.stringify(v));else localStorage.removeItem(key);}catch(e){}}
+ for(var i=0;i<6;i++){(function(i){
+  var t=el('input');t.type='text';t.value=vals[i]||'';t.spellcheck=false;t.setAttribute('aria-label',label+', ligne '+(i+1));
+  t.addEventListener('input',save);
+  t.addEventListener('keydown',function(e){
+   if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();if(ins[i+1])ins[i+1].focus();}
+   else if(e.key==='ArrowUp'){e.preventDefault();if(ins[i-1])ins[i-1].focus();}
+  });
+  ins.push(t);box.appendChild(t);
+ })(i);}
+ return box;
+}
 function dayCell(d,todayIso){
  var c=el('div','cell'+(iso(d)===todayIso?' today':'')),h=el('div','cellhead');
  h.appendChild(el('span','num',d.getDate()));h.appendChild(el('span','rule'));
- c.appendChild(h);c.appendChild(area('agenda:'+iso(d),'Notes du '+d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase()));
+ c.appendChild(h);c.appendChild(lines('agenda:'+iso(d),'Notes du '+d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase()));
  c.appendChild(el('span','tick'));return c;
 }
 function weekCell(mon){
  var c=el('div','cell weekcell'),h=el('div','cellhead');
- h.appendChild(el('span','weeklabel','Semaine '+isoWeek(mon)));
- c.appendChild(h);c.appendChild(area('agenda:week:'+iso(mon),'Notes de la semaine '+isoWeek(mon)));return c;
+ h.appendChild(el('span','weeklabel','Semaine '+isoWeek(mon)));h.appendChild(el('span','rule'));
+ c.appendChild(h);c.appendChild(lines('agenda:week:'+iso(mon),'Notes de la semaine '+isoWeek(mon)));return c;
 }
 function mini(y,m){
  var d=new Date(y,m,1),box=el('div','mini'),g=el('div','minigrid');
