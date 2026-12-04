@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenda</title>
 <style>
-:root{--bg:#d9d9d4;--paper:#fbfaf2;--ink:#1f1f1d;--line:#8b8b84;--muted:#6d6d66;--btn:#fff;--btnline:#b9b9b2;--lh:19px;--gap:9px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--paper:#24272c;--ink:#e9e9e4;--line:#6f726f;--muted:#9b9d98;--btn:#2d3036;--btnline:#4a4e55}}
-:root[data-theme="dark"]{--bg:#15171a;--paper:#24272c;--ink:#e9e9e4;--line:#6f726f;--muted:#9b9d98;--btn:#2d3036;--btnline:#4a4e55}
+:root{--tint:#f1ecd0;--bg:#d9d9d4;--paper:#fbfaf2;--ink:#1f1f1d;--line:#8b8b84;--muted:#6d6d66;--btn:#fff;--btnline:#b9b9b2;--lh:19px;--gap:9px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tint:#34362c;--bg:#15171a;--paper:#24272c;--ink:#e9e9e4;--line:#6f726f;--muted:#9b9d98;--btn:#2d3036;--btnline:#4a4e55}}
+:root[data-theme="dark"]{--tint:#34362c;--bg:#15171a;--paper:#24272c;--ink:#e9e9e4;--line:#6f726f;--muted:#9b9d98;--btn:#2d3036;--btnline:#4a4e55}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;padding:16px}
 .wrap{max-width:1200px;margin:0 auto}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.toolbar button,.toolbar input{font:inherit;padding:7px 14px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);border-radius:8px;cursor:pointer;color-scheme:light dark}
-.toolbar button:focus-visible,.toolbar input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.toolbar button,.toolbar input,.toolbar select{font:inherit;padding:7px 14px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);border-radius:8px;cursor:pointer;color-scheme:light dark}
+.toolbar button:focus-visible,.toolbar input:focus-visible,.toolbar select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .spread{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1.42/1;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.25);position:relative}
 .spread::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px solid var(--ink)}
 .page{display:flex;flex-direction:column;min-width:0;min-height:0;padding:22px 26px}
 .page.left{padding-right:20px}.page.right{padding-left:20px}
-.pagehead{height:56px;display:flex;align-items:flex-start;justify-content:space-between}
+.pagehead{min-height:56px;display:flex;align-items:flex-start;justify-content:space-between}
 .pagehead.right{justify-content:flex-end;gap:14px}
 .pagehead h1{margin:4px 0 0;font-size:19px;font-weight:300;letter-spacing:.16em;text-transform:uppercase}
 .cols{grid-template-columns:repeat(4,1fr)}
@@ -36,13 +36,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue"
 .toolbar #wk{align-self:center;margin-left:auto;font-weight:700;padding-right:4px}
 .dots{position:absolute;left:0;right:0;top:var(--lh);bottom:0;background:var(--line);pointer-events:none;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='19'%3E%3Crect x='0' y='18' width='1' height='1'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='19'%3E%3Crect x='0' y='18' width='1' height='1'/%3E%3C/svg%3E");-webkit-mask-repeat:repeat;mask-repeat:repeat}
 .cell textarea{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background-color:transparent;color:var(--ink);font:inherit;font-size:11px;line-height:var(--lh);padding:0 3px;position:relative;scrollbar-width:thin}
-.lines{flex:1;min-height:0;display:flex;flex-direction:column}
+.lines{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .lines input{flex:1 1 0;min-height:0;width:100%;border:0;border-bottom:1px dotted var(--line);border-radius:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:11px;padding:0 3px}
-.lines input:last-child{border-bottom:0}
+.lines input:nth-child(6){border-bottom:0}
+.lines.hasfete input:nth-child(6){padding-right:46%}
+.fete{position:absolute;right:24px;bottom:2px;max-width:44%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:8.5px;font-weight:700;font-style:italic;color:var(--muted);pointer-events:none}
 .lines input:focus-visible{background:rgba(128,128,128,.1)}
 .cell textarea{display:none}
 .tick{position:absolute;right:14px;bottom:1px;height:9px;border-left:1px solid var(--ink);pointer-events:none}
 .weekcell .tick{display:none}
+.cell.holiday .num{font-weight:700}
+.chip{align-self:center;font-size:7px;font-weight:700;letter-spacing:.04em;line-height:11px;border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:2px;color:var(--ink)}
+.hol{margin-top:3px;font-size:8.5px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptitle{min-width:0;flex:1}
 .mini{font-size:4.6px;line-height:1.35;width:78px}
 .minititle{text-transform:uppercase;letter-spacing:.14em;margin-bottom:1px}
 .minigrid{display:grid;grid-template-columns:repeat(8,1fr);text-align:right}
@@ -54,7 +60,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue"
 }
 @page{size:A4 landscape;margin:8mm}
 @media print{
- :root:root:root{--bg:#fff;--paper:#fff;--ink:#1f1f1d;--line:#8b8b84;--muted:#6d6d66}
+ :root:root:root{--tint:#f1ecd0;--bg:#fff;--paper:#fff;--ink:#1f1f1d;--line:#8b8b84;--muted:#6d6d66}
  body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .toolbar{display:none}.wrap{max-width:none}
  .spread{height:192mm;aspect-ratio:auto;border-radius:0;box-shadow:none;grid-template-columns:1fr 1fr}
@@ -71,6 +77,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue"
   <input type="month" id="pick" aria-label="Choisir un mois">
   <button type="button" id="next" aria-label="Mois suivant">›</button>
   <button type="button" id="today">Aujourd’hui</button>
+  <select id="zone" aria-label="Zone de vacances scolaires" title="Zone A : Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon, Poitiers. Zone B : Aix-Marseille, Amiens, Caen, Lille, Nancy-Metz, Nantes, Nice, Orléans-Tours, Reims, Rennes, Strasbourg. Zone C : Créteil, Montpellier, Paris, Toulouse, Versailles."><option value="ABC">Vacances : zones A, B, C</option><option value="A">Vacances : zone A</option><option value="B">Vacances : zone B</option><option value="C">Vacances : zone C</option></select>
   <button type="button" id="print">Imprimer</button>
   <span id="wk"></span>
  </nav>
@@ -115,10 +122,40 @@ function lines(key,label){
  })(i);}
  return box;
 }
+var HOL=[['Vacances d’été','ABC','2025-07-05','2025-09-01'],['Vacances de la Toussaint','ABC','2025-10-18','2025-11-03'],['Vacances de Noël','ABC','2025-12-20','2026-01-05'],
+['Vacances d’hiver','A','2026-02-07','2026-02-23'],['Vacances d’hiver','B','2026-02-14','2026-03-02'],['Vacances d’hiver','C','2026-02-21','2026-03-09'],
+['Vacances de printemps','A','2026-04-04','2026-04-20'],['Vacances de printemps','B','2026-04-11','2026-04-27'],['Vacances de printemps','C','2026-04-18','2026-05-04'],
+['Vacances d’été','ABC','2026-07-04','2026-09-01'],['Vacances de la Toussaint','ABC','2026-10-17','2026-11-02'],['Vacances de Noël','ABC','2026-12-19','2027-01-04'],
+['Vacances d’hiver','C','2027-02-06','2027-02-22'],['Vacances d’hiver','A','2027-02-13','2027-03-01'],['Vacances d’hiver','B','2027-02-20','2027-03-08'],
+['Vacances de printemps','C','2027-04-03','2027-04-19'],['Vacances de printemps','A','2027-04-10','2027-04-26'],['Vacances de printemps','B','2027-04-17','2027-05-03'],
+['Vacances d’été','ABC','2027-07-03','2027-09-02'],['Vacances de la Toussaint','ABC','2027-10-23','2027-11-08'],['Vacances de Noël','ABC','2027-12-18','2028-01-03'],
+['Vacances d’hiver','B','2028-02-05','2028-02-21'],['Vacances d’hiver','C','2028-02-12','2028-02-28'],['Vacances d’hiver','A','2028-02-19','2028-03-06'],
+['Vacances de printemps','B','2028-04-08','2028-04-24'],['Vacances de printemps','C','2028-04-15','2028-05-02'],['Vacances de printemps','A','2028-04-22','2028-05-09'],
+['Vacances d’été','ABC','2028-07-04','2028-09-01']];
+var SAINTS=['Marie,Basile,Geneviève,Odilon,Édouard,Mélaine,Raymond,Lucien,Alix,Guillaume,Paulin,Tatiana,Yvette,Nina,Rémi,Marcel,Roseline,Prisca,Marius,Sébastien,Agnès,Vincent,Barnard,François,Paul,Timothée,Angèle,Thomas,Gildas,Martine,Marcelle','Ella,Théophane,Blaise,Véronique,Agathe,Gaston,Eugénie,Jacqueline,Apolline,Arnaud,*Notre-Dame de Lourdes,Félix,Béatrice,Valentin,Claude,Julienne,Alexis,Bernadette,Gabin,Aimée,Pierre-Damien,Isabelle,Lazare,Modeste,Roméo,Nestor,Honorine,Romain,Auguste','Aubin,Charles,Guénolé,Casimir,Olive,Colette,Félicité,Jean,Françoise,Vivien,Rosine,Justine,Rodrigue,Mathilde,Louise,Bénédicte,Patrice,Cyrille,Joseph,Herbert,Clémence,Léa,Victorien,Karine,*Annonciation,Larissa,Habib,Gontran,Gwladys,Amédée,Benjamin','Hugues,Sandrine,Richard,Isidore,Irène,Marcellin,Jean-Baptiste,Julie,Gautier,Fulbert,Stanislas,Jules,Ida,Maxime,Paterne,Benoît-Joseph,Anicet,Parfait,Emma,Odette,Anselme,Alexandre,Georges,Fidèle,Marc,Alida,Zita,Valérie,Catherine,Robert','Jérémie,Boris,Philippe,Sylvain,Judith,Prudence,Gisèle,Désiré,Pacôme,Solange,Estelle,Achille,Rolande,Matthias,Denise,Honoré,Pascal,Éric,Yves,Bernardin,Constantin,Émile,Didier,Donatien,Sophie,Béranger,Augustin,Germain,Aymar,Ferdinand,Perrine','Justin,Blandine,Kévin,Clotilde,Igor,Norbert,Gilbert,Médard,Diane,Landry,Barnabé,Guy,Antoine,Élisée,Germaine,François,Hervé,Léonce,Romuald,Silvère,Rodolphe,Alban,Audrey,Jean-Baptiste,Prosper,Anthelme,Fernand,Irénée,Pierre,Martial','Thierry,Martinien,Thomas,Florent,Antoine,Mariette,Raoul,Thibaut,Amandine,Ulrich,Benoît,Olivier,Henri,Camille,Donald,Carmen,Charlotte,Frédéric,Arsène,Marina,Victor,Marie-Madeleine,Brigitte,Christine,Jacques,Anne,Nathalie,Samson,Marthe,Juliette,Ignace','Alphonse,Julien,Lydie,Jean-Marie,Abel,Octavien,Gaétan,Dominique,Amour,Laurent,Claire,Clarisse,Hippolyte,Evrard,Marie,Armel,Hyacinthe,Hélène,Jean,Bernard,Christophe,Fabrice,Rose,Barthélemy,Louis,Natacha,Monique,Augustin,Sabine,Fiacre,Aristide','Gilles,Ingrid,Grégoire,Rosalie,Raïssa,Bertrand,Reine,Adrien,Alain,Inès,Adelphe,Apollinaire,Aimé,*Croix Glorieuse,Roland,Édith,Renaud,Nadège,Émilie,Davy,Matthieu,Maurice,Constant,Thècle,Hermann,Damien,Vincent,Venceslas,Michel,Jérôme','Thérèse,Léger,Gérard,François,Fleur,Bruno,Serge,Pélagie,Denis,Ghislain,Firmin,Wilfried,Géraud,Juste,Thérèse,Edwige,Baudouin,Luc,René,Adeline,Céline,Élodie,Jean,Florentin,Crépin,Dimitri,Émeline,Simon,Narcisse,Bienvenue,Quentin','*Toussaint,*Défunts,Hubert,Charles,Sylvie,Bertille,Carine,Geoffroy,Théodore,Léon,Martin,Christian,Brice,Sidoine,Albert,Marguerite,Élisabeth,Aude,Tanguy,Edmond,Rufus,Cécile,Clément,Flora,Catherine,Delphine,Séverin,Jacques,Saturnin,André','Florence,Viviane,François-Xavier,Barbara,Gérald,Nicolas,Ambroise,*Immaculée Conception,Pierre,Romaric,Daniel,Jeanne-Françoise,Lucie,Odile,Ninon,Alice,Gaël,Gatien,Urbain,Abraham,Pierre,Françoise-Xavière,Armand,Adèle,*Noël,Étienne,Jean,Gaspard,David,Roger,Sylvestre'];
+function fete(d){var t=SAINTS[d.getMonth()].split(',')[d.getDate()-1]||'';return t[0]==='*'?t.slice(1):t;}
+var SM=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+var ZONE='ABC';try{ZONE=localStorage.getItem('agenda:zone')||'ABC';}catch(e){}
+if(!/^(ABC|A|B|C)$/.test(ZONE))ZONE='ABC';
+function holOf(date,z){var s=iso(date);for(var i=0;i<HOL.length;i++){var h=HOL[i];if(h[1].indexOf(z)>-1&&s>=h[2]&&s<h[3])return h;}return null;}
+function fmtD(s){var p=s.split('-');return +p[2]+' '+SM[+p[1]-1];}
+function monthInfo(){
+ var first=iso(new Date(cur.y,cur.m,1)),last=iso(new Date(cur.y,cur.m+1,0)),zs=ZONE.split(''),out=[],g={};
+ HOL.forEach(function(h){
+  if(h[2]>last||h[3]<=first)return;
+  var zz=h[1].split('').filter(function(z){return zs.indexOf(z)>-1;});
+  if(!zz.length)return;
+  var n=h[0].replace(/^Vacances (de la |de |d’)/,'');n=n.charAt(0).toUpperCase()+n.slice(1);if(!g[n]){g[n]=[];out.push(n);}g[n].push(zz.join(' ')+' '+fmtD(h[2])+' → '+fmtD(h[3]));
+ });
+ return out.map(function(n){return n+' : '+g[n].join(' · ');}).join('  |  ');
+}
 function dayCell(d,todayIso){
  var c=el('div','cell'+(iso(d)===todayIso?' today':'')),h=el('div','cellhead');
  h.appendChild(el('span','num',d.getDate()));h.appendChild(el('span','rule'));
- c.appendChild(h);c.appendChild(lines('agenda:'+iso(d),'Notes du '+d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase()));
+ var zs=ZONE.split(''),hz=0;
+ zs.forEach(function(z){var hh=holOf(d,z);if(hh){hz++;var ch=el('span','chip',z);ch.title=hh[0]+' · zone '+z;h.appendChild(ch);}});
+ if(hz>0)c.classList.add('holiday');
+ c.appendChild(h);var lb=lines('agenda:'+iso(d),'Notes du '+d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase()),fn=fete(d);if(fn){lb.classList.add('hasfete');lb.appendChild(el('span','fete',fn));}c.appendChild(lb);
  c.appendChild(el('span','tick'));return c;
 }
 function weekCell(mon){
@@ -144,7 +181,7 @@ function render(){
  var weeks=buildWeeks(cur.y,cur.m),rows='repeat('+weeks.length+',1fr)',S=document.getElementById('spread');
  S.innerHTML='';
  var L=el('div','page left'),R=el('div','page right');
- var lh=el('header','pagehead'),h1=el('h1','',MONTHS[cur.m]+' '+cur.y);lh.appendChild(h1);L.appendChild(lh);
+ var lh=el('header','pagehead'),tb=el('div','ptitle'),h1=el('h1','',MONTHS[cur.m]+' '+cur.y);tb.appendChild(h1);var hd=el('div','hol',monthInfo());hd.title=hd.textContent+' (début des vacances → reprise des cours)';tb.appendChild(hd);lh.appendChild(tb);L.appendChild(lh);
  L.appendChild(head(4,DAYS.slice(0,4)));
  var lg=el('div','grid cols');lg.style.gridTemplateRows=rows;
  var rg=el('div','grid cols');rg.style.gridTemplateRows=rows;
@@ -169,6 +206,8 @@ document.getElementById('next').onclick=function(){go(1);};
 document.getElementById('today').onclick=function(){var n=new Date();cur={y:n.getFullYear(),m:n.getMonth()};render();};
 document.getElementById('print').onclick=function(){window.print();};
 document.getElementById('pick').onchange=function(){var p=this.value.split('-').map(Number);if(p[0]&&p[1]){cur={y:p[0],m:p[1]-1};render();}};
+var zsel=document.getElementById('zone');zsel.value=ZONE;
+zsel.onchange=function(){ZONE=zsel.value;try{localStorage.setItem('agenda:zone',ZONE);}catch(e){}render();};
 render();
 </script>
 </body>
